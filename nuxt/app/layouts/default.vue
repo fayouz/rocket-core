@@ -5,19 +5,21 @@ const auth = useAuth()
 const app = useAppConfig().rocket
 const { version, updateAvailable, load: loadVersion } = useAppVersion()
 
-watch(() => auth.me.value, (me) => {
-  if (me) loadVersion()
-}, { immediate: true })
+const { info: suite, isSuite, apps: suiteApps, loadApps } = useSuite()
 
-const { info: suite, isSuite } = useSuite()
+watch(() => auth.me.value, (me) => {
+  if (!me) return
+  loadVersion()
+  loadApps()
+}, { immediate: true })
 
 // Back from an embedded page (application's palette): the project's one.
 const theme = useTheme()
 if (theme.application.value) theme.load(null)
 
-// Suite mode: the other applications of the suite, and the accounts managed in Rocket Auth.
+// Suite mode: the applications of the suite this person may open, and the accounts managed in Rocket Auth.
 const switcher = computed(() => [
-  (suite.value?.apps ?? []).map(other => ({
+  suiteApps.value.map(other => ({
     label: other.name,
     icon: other.icon ?? 'i-lucide-app-window',
     to: other.url,

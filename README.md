@@ -299,7 +299,7 @@ Chaque application Rocket fonctionne **seule** ou **dans la suite**, selon sa co
 | `ROCKET_PUBLIC_URL` | Adresse publique de l'application (son interface, qui relaie `/api`) | `FRONTEND_URL` si l'application la définit |
 | `ROCKET_INTERNAL_URL` | Adresse de l'application vue par le serveur de Rocket Auth (ex. `http://print-api` dans Docker) : Rocket Auth y envoie les déconnexions | l'adresse publique |
 
-Rocket Auth est déclaré automatiquement comme serveur d'authentification **géré** (en lecture seule dans l'administration), à la première connexion ou avec `php bin/console rocket:suite:sync`. Revenir en mode autonome le désactive et le rend aux administrateurs. `GET /api/suite` (public) décrit le mode, pour la page de connexion et le menu. La liste des applications vient de Rocket Auth (`GET /api/suite/apps`).
+Rocket Auth est déclaré automatiquement comme serveur d'authentification **géré** (en lecture seule dans l'administration), à la première connexion ou avec `php bin/console rocket:suite:sync`. Revenir en mode autonome le désactive et le rend aux administrateurs. `GET /api/suite` (public) décrit le mode, pour la page de connexion et le menu. La liste des applications vient de Rocket Auth (`GET /api/suite/apps`). Le menu n'affiche que celles que la personne connectée peut ouvrir (`GET /api/suite/my-apps`, gardé une minute), d'après les groupes autorisés de chaque client. Toutes s'affichent pour un compte local de secours, ou si Rocket Auth ne sait pas répondre (version plus ancienne). Ce tri est un confort : c'est Rocket Auth qui refuse la connexion.
 
 ### Déconnexion côté serveur (Back-Channel Logout)
 

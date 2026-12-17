@@ -1,5 +1,10 @@
 # Changelog
 
+## [Non publié]
+
+### Modifié
+- Mode suite : le sélecteur n'affiche que les applications que la personne connectée peut ouvrir (`GET /api/suite/my-apps`, `SuiteApps::forUser`, `useSuite().apps`). Il faut une version de Rocket Auth qui a `GET /oauth/suite/apps` ; sinon, toutes s'affichent comme avant.
+
 ## [0.3.1] - 2026-09-28
 
 ### Ajouté

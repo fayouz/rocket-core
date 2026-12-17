@@ -4,6 +4,7 @@ namespace Rocket\Core\Controller;
 
 use Rocket\Core\Oidc\OidcClient;
 use Rocket\Core\Oidc\OidcException;
+use Rocket\Core\Security\ActorContext;
 use Rocket\Core\Suite\SuiteApps;
 use Rocket\Core\Suite\SuiteProvisioner;
 use Rocket\Core\Suite\SuiteSettings;
@@ -11,9 +12,17 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
-/** Public: how this application signs people in (standalone or suite), for the login page and the menu. */
+/** How this application signs people in (standalone or suite). */
 final class SuiteController extends AbstractController
 {
+    /** Signed-in user: the applications they may open, for the switcher. */
+    #[Route('/api/suite/my-apps', name: 'api_suite_my_apps', methods: ['GET'])]
+    public function myApps(SuiteApps $apps, ActorContext $actor): JsonResponse
+    {
+        return $this->json(['apps' => $apps->forUser($actor->requireUser())]);
+    }
+
+    /** Public: the mode, for the login page and the menu. */
     #[Route('/api/suite', name: 'api_suite', methods: ['GET'])]
     public function __invoke(SuiteSettings $suite, SuiteProvisioner $provisioner, SuiteApps $apps, OidcClient $oidc): JsonResponse
     {
