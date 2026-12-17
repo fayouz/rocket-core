@@ -3,6 +3,7 @@
 namespace Rocket\Core\Tests\Functional;
 
 use Rocket\Core\Entity\AuthenticationServer;
+use Rocket\Core\Entity\User;
 use Rocket\Core\Tests\ApiTestTrait;
 use Rocket\Core\Tests\Support\HttpMock;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -65,6 +66,16 @@ final class SuiteModeTest extends WebTestCase
         $this->client = static::createClient();
     }
 
+    /** An account that signs in through Rocket Auth (its subject is random: the answers are cached). */
+    private function suiteUser(string $email): User
+    {
+        $server = $this->em()->getRepository(AuthenticationServer::class)->findOneBy(['managed' => true]);
+        $user = $this->createUser($email)->setAuthenticationServer($server)->setExternalId('sub-'.bin2hex(random_bytes(4)));
+        $this->em()->flush();
+
+        return $user;
+    }
+
     public function testStandaloneByDefault(): void
     {
         $suite = $this->api('GET', '/api/suite');
@@ -122,6 +133,46 @@ final class SuiteModeTest extends WebTestCase
         $this->api('GET', '/api/suite');
         $this->em()->clear();
         self::assertSame($secret, $this->em()->find(AuthenticationServer::class, $server->getId())->getEncryptedClientSecret());
+    }
+
+    public function testTheMenuOnlyHasTheApplicationsOfThePerson(): void
+    {
+        $this->suite();
+        $this->api('GET', '/api/suite');
+        $this->api('GET', '/api/suite/my-apps');
+        $this->assertStatus(401);
+
+        // Account of Rocket Auth: asked with its subject, as this application.
+        $alice = $this->suiteUser('alice@example.org');
+        HttpMock::json(self::INTERNAL.'/oauth/suite/apps?user='.$alice->getExternalId(), ['apps' => [
+            ['id' => 'cast', 'name' => 'Rocket Cast', 'url' => 'https://cast.example.org', 'icon' => null],
+            ['id' => 'bad', 'name' => 'Not a web address', 'url' => 'javascript:alert(1)'],
+        ]]);
+        $apps = $this->api('GET', '/api/suite/my-apps', authorization: 'Bearer '.$this->jwtFor($alice));
+        $this->assertStatus(200);
+        self::assertSame(['Rocket Cast'], array_column($apps['apps'], 'name'));
+        $request = array_values(array_filter(HttpMock::$requests, static fn (array $request) => str_contains($request['url'], '/oauth/suite/apps')))[0];
+        self::assertContains('Authorization: Basic '.base64_encode('rocket-test:suite-secret'), $request['headers']);
+
+        // No application: an empty menu, not the whole list.
+        $carol = $this->suiteUser('carol@example.org');
+        HttpMock::json(self::INTERNAL.'/oauth/suite/apps?user='.$carol->getExternalId(), ['apps' => []]);
+        self::assertSame([], $this->api('GET', '/api/suite/my-apps', authorization: 'Bearer '.$this->jwtFor($carol))['apps']);
+    }
+
+    public function testTheMenuFallsBackToEveryApplication(): void
+    {
+        $this->suite(['ROCKET_LOCAL_LOGIN' => '1']);
+        $this->api('GET', '/api/suite');
+
+        // Emergency local account: unknown to Rocket Auth.
+        $local = $this->createUser('local@example.org');
+        self::assertSame(['Rocket Print'], array_column($this->api('GET', '/api/suite/my-apps', authorization: 'Bearer '.$this->jwtFor($local))['apps'], 'name'));
+
+        // Rocket Auth without this endpoint yet.
+        HttpMock::json(self::INTERNAL.'/oauth/suite/apps', ['error' => 'not_found'], 404);
+        $bob = $this->suiteUser('bob@example.org');
+        self::assertSame(['Rocket Print'], array_column($this->api('GET', '/api/suite/my-apps', authorization: 'Bearer '.$this->jwtFor($bob))['apps'], 'name'));
     }
 
     public function testEmergencyLocalLogin(): void

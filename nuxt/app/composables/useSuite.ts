@@ -1,4 +1,4 @@
-import type { SuiteInfo } from '#rocket/types/api'
+import type { SuiteApp, SuiteInfo } from '#rocket/types/api'
 
 const STANDALONE: SuiteInfo = { mode: 'standalone', app: { id: '', name: '' }, localLogin: true, auth: null, apps: [] }
 
@@ -17,5 +17,12 @@ export function useSuite() {
     return info.value
   }
 
-  return { info, isSuite, load }
+  /** The applications the signed-in user may open (GET /api/suite/my-apps). */
+  const apps = useState<SuiteApp[]>('rocket_suite_apps', () => [])
+  async function loadApps() {
+    if (!isSuite.value) return
+    apps.value = await useApi()<{ apps: SuiteApp[] }>('/api/suite/my-apps').then(response => response.apps).catch(() => info.value?.apps ?? [])
+  }
+
+  return { info, isSuite, load, apps, loadApps }
 }
