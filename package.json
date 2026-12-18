@@ -1,7 +1,7 @@
 {
   "name": "@rocket/core",
   "version": "0.1.0",
-  "description": "Nuxt layer of the Rocket applications (nuxt/), installed from GitHub: \"@rocket/core\": \"github:fayouz/rocket-core#<ref>\".",
+  "description": "Nuxt layer of the Rocket applications (nuxt/), installed from GitHub: \"@rocket/core\": \"github:loussatech/rocket-core#<ref>\".",
   "private": true,
   "type": "module",
   "files": [

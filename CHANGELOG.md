@@ -1,5 +1,10 @@
 # Changelog
 
+## [Non publié]
+
+### Modifié
+- Dépôts et images sous l'organisation loussatech.
+
 ## [0.3.1] - 2026-09-28
 
 ### Ajouté
