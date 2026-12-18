@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.2] - 2026-12-18
+
+### Ajouté
+- `UPDATE_GITHUB_TOKEN` : jeton GitHub en lecture seule (fine-grained : Contents et Metadata) pour vérifier les mises à jour d'un dépôt privé. Envoyé à GitHub seulement, jamais affiché ni journalisé ; sans lui, rien ne change.
+
+### Modifié
+- Messages clairs quand le dépôt est privé sans jeton, quand le jeton n'y donne pas accès, ou quand il est expiré ou révoqué.
+
 ## [0.3.1] - 2026-09-28
 
 ### Ajouté
