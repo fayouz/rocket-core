@@ -7,6 +7,8 @@
 
 ### Modifié
 - Messages clairs quand le dépôt est privé sans jeton, quand le jeton n'y donne pas accès, ou quand il est expiré ou révoqué.
+- Dépôts et images sous l'organisation loussatech.
+- Tests de bout en bout sur Ubuntu 24.04 (Playwright n'a pas encore de navigateurs pour 26.04).
 
 ## [0.3.1] - 2026-09-28
 
