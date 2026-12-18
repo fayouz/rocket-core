@@ -10,7 +10,8 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
  * Latest published version of the application, from the GitHub releases (or, without releases, the version tags)
- * of UPDATE_REPOSITORY. Cached for an hour: the anonymous GitHub API allows 60 requests per hour.
+ * of UPDATE_REPOSITORY. Cached for an hour: the anonymous GitHub API allows 60 requests per hour. A private repository
+ * needs UPDATE_GITHUB_TOKEN, a read-only token (fine-grained: Contents and Metadata), sent to GitHub only.
  */
 class ReleaseChecker
 {
@@ -22,6 +23,7 @@ class ReleaseChecker
         #[Autowire('%env(UPDATE_REPOSITORY)%')] private readonly string $repository,
         #[Autowire('%env(APP_VERSION)%')] private readonly string $version,
         #[Autowire('%kernel.project_dir%/VERSION')] private readonly string $versionFile,
+        #[Autowire('%env(UPDATE_GITHUB_TOKEN)%')] #[\SensitiveParameter] private readonly string $token = '',
     ) {
     }
 
@@ -101,12 +103,18 @@ class ReleaseChecker
     private function github(string $path): array
     {
         try {
+            $token = trim($this->token);
             $response = $this->httpClient->request('GET', \sprintf('https://api.github.com/repos/%s/%s', trim($this->repository), $path), [
-                'headers' => ['Accept' => 'application/vnd.github+json', 'User-Agent' => 'Rocket-Mailer'],
+                'headers' => ['Accept' => 'application/vnd.github+json', 'User-Agent' => 'Rocket-Mailer'] + ('' === $token ? [] : ['Authorization' => 'Bearer '.$token]),
                 'timeout' => 10,
             ]);
+            if (401 === $response->getStatusCode()) {
+                throw new UpdateException('GitHub refuse le jeton UPDATE_GITHUB_TOKEN : il est expiré, révoqué ou mal recopié.');
+            }
             if (404 === $response->getStatusCode()) {
-                throw new UpdateException(\sprintf('Le dépôt « %s » est introuvable sur GitHub (UPDATE_REPOSITORY).', trim($this->repository)));
+                throw new UpdateException('' === $token
+                    ? \sprintf('Le dépôt « %s » est introuvable sur GitHub (UPDATE_REPOSITORY). S’il est privé, donnez un jeton en lecture dans UPDATE_GITHUB_TOKEN.', trim($this->repository))
+                    : \sprintf('Le dépôt « %s » est introuvable, ou le jeton UPDATE_GITHUB_TOKEN n’y donne pas accès.', trim($this->repository)));
             }
             if (\in_array($response->getStatusCode(), [403, 429], true)) {
                 throw new UpdateException('GitHub limite le nombre de vérifications : réessayez dans une heure.');

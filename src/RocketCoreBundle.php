@@ -105,6 +105,8 @@ final class RocketCoreBundle extends AbstractBundle
         'DATA_DIR' => '%kernel.project_dir%/var/data',
         'APP_VERSION' => '',
         'UPDATE_REPOSITORY' => '',
+        // Read-only GitHub token, for a private repository: never shown, never logged.
+        'UPDATE_GITHUB_TOKEN' => '',
         'UPDATER_URL' => '',
         'UPDATER_TOKEN' => '',
         'UPDATE_METHOD' => '',
