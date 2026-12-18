@@ -9,11 +9,11 @@ Les images sont construites à partir des dépôts des briques, avec leurs propr
 Pré-requis : Docker avec Compose v2.24 ou plus récent, et les dépôts clonés côte à côte, sur la même branche :
 
 ```bash
-git clone https://github.com/fayouz/rocket-core.git
-git clone https://github.com/fayouz/rocket-auth.git
-git clone https://github.com/fayouz/rocket-print.git
-git clone https://github.com/fayouz/rocket-cloud.git
-git clone https://github.com/fayouz/rocket-mailer.git
+git clone https://github.com/loussatech/rocket-core.git
+git clone https://github.com/loussatech/rocket-auth.git
+git clone https://github.com/loussatech/rocket-print.git
+git clone https://github.com/loussatech/rocket-cloud.git
+git clone https://github.com/loussatech/rocket-mailer.git
 
 cd rocket-core
 docker compose -f suite/compose.yaml up --build

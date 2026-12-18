@@ -36,7 +36,7 @@ jobs:
         run: |
           # Same branch as rocket-core when the brick has it, main otherwise.
           for repo in rocket-auth rocket-print rocket-cloud rocket-mailer; do
-            if git ls-remote --exit-code --heads "https://github.com/fayouz/$repo.git" "refs/heads/$BRANCH" >/dev/null; then
+            if git ls-remote --exit-code --heads "https://github.com/loussatech/$repo.git" "refs/heads/$BRANCH" >/dev/null; then
               ref="$BRANCH"
             else
               ref=main
@@ -50,22 +50,22 @@ jobs:
           path: rocket-core
       - uses: actions/checkout@v4
         with:
-          repository: fayouz/rocket-auth
+          repository: loussatech/rocket-auth
           ref: ${{ steps.refs.outputs.auth }}
           path: rocket-auth
       - uses: actions/checkout@v4
         with:
-          repository: fayouz/rocket-print
+          repository: loussatech/rocket-print
           ref: ${{ steps.refs.outputs.print }}
           path: rocket-print
       - uses: actions/checkout@v4
         with:
-          repository: fayouz/rocket-cloud
+          repository: loussatech/rocket-cloud
           ref: ${{ steps.refs.outputs.cloud }}
           path: rocket-cloud
       - uses: actions/checkout@v4
         with:
-          repository: fayouz/rocket-mailer
+          repository: loussatech/rocket-mailer
           ref: ${{ steps.refs.outputs.mailer }}
           path: rocket-mailer
 
